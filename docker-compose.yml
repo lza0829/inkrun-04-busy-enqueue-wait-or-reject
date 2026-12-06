@@ -1,0 +1,14 @@
+name: inkrun
+
+services:
+  api:
+    build: ./backend
+    ports: ["14000:14000"]
+    environment:
+      INKRUN_DB: /data/inkrun.db
+    volumes:
+      - ./data:/data
+  web:
+    build: ./frontend
+    ports: ["9000:80"]
+    depends_on: [api]

@@ -1,0 +1,162 @@
+:root {
+  --ink: #0b1f2a;
+  --ink-2: #143445;
+  --paper: #f4efe6;
+  --paper-dim: #d9d0c2;
+  --ribbon: #c43b5b;
+  --ribbon-soft: #e8a0b0;
+  --ok: #2f7a5a;
+  --warn: #b7791f;
+  --line: rgba(244, 239, 230, 0.14);
+  --text: #f4efe6;
+  --muted: #a9b7c0;
+  --font: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --display: "Fraunces", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(196, 59, 91, 0.18), transparent 55%),
+    linear-gradient(160deg, #07151c 0%, var(--ink) 42%, #0e2733 100%);
+}
+
+a { color: inherit; text-decoration: none; }
+
+.shell { min-height: 100%; display: grid; grid-template-rows: auto 1fr; }
+
+.brandbar {
+  padding: 1.1rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(20, 52, 69, 0.85), rgba(11, 31, 42, 0.35));
+}
+.brandbar h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.brandbar p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  max-width: 42rem;
+  line-height: 1.45;
+}
+.ribbon {
+  display: inline-block;
+  margin-top: 0.7rem;
+  height: 4px;
+  width: 7rem;
+  background: linear-gradient(90deg, var(--ribbon), transparent);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 12.5rem 1fr;
+  gap: 0;
+  min-height: 0;
+}
+
+nav {
+  border-right: 1px solid var(--line);
+  padding: 0.8rem 0.55rem;
+  background: rgba(7, 21, 28, 0.55);
+}
+nav a {
+  display: block;
+  padding: 0.48rem 0.7rem;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-left: 3px solid transparent;
+}
+nav a:hover { color: var(--paper); background: rgba(244, 239, 230, 0.04); }
+nav a.active {
+  color: var(--paper);
+  border-left-color: var(--ribbon);
+  background: rgba(196, 59, 91, 0.12);
+}
+
+main { padding: 1.1rem 1.3rem 2rem; overflow: auto; }
+main h2 {
+  margin: 0 0 0.35rem;
+  font-family: var(--display);
+  font-size: 1.55rem;
+}
+.lead { margin: 0 0 1rem; color: var(--muted); }
+
+.panel {
+  background: rgba(20, 52, 69, 0.45);
+  border: 1px solid var(--line);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.9rem;
+}
+.row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: end; margin-bottom: 0.7rem; }
+label { display: grid; gap: 0.25rem; font-size: 0.82rem; color: var(--muted); }
+input, select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--paper-dim);
+  padding: 0.4rem 0.55rem;
+  min-width: 9rem;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0.45rem 0.85rem;
+  background: var(--ribbon);
+  color: #fff;
+}
+button.ghost {
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--line);
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td {
+  text-align: left;
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 500; }
+.tag {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.tag.ok { border-color: var(--ok); color: #8fd0b0; }
+.tag.warn { border-color: var(--warn); color: #ecc978; }
+.tag.bad { border-color: var(--ribbon); color: var(--ribbon-soft); }
+.msg { margin: 0.4rem 0 0; color: var(--ribbon-soft); }
+.okmsg { margin: 0.4rem 0 0; color: #8fd0b0; }
+.hero-note {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  border-left: 3px solid var(--ribbon);
+  background: rgba(244, 239, 230, 0.04);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  nav a { border-left: 0; border-bottom: 2px solid transparent; }
+  nav a.active { border-bottom-color: var(--ribbon); }
+}
