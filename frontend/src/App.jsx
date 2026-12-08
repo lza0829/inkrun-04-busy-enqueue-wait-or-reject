@@ -11,10 +11,12 @@ import JobFinal from "./pages/JobFinal";
 import HeadState from "./pages/HeadState";
 import Events from "./pages/Events";
 import Verify from "./pages/Verify";
+import BusyGate from "./pages/BusyGate";
 
 const NAV = [
   ["/", "机头册"],
   ["/spool", "假脱机列"],
+  ["/gate", "忙机入列闸"],
   ["/locks", "独占闩"],
   ["/start", "开打手"],
   ["/jam", "卡纸灯"],
@@ -47,6 +49,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Heads />} />
             <Route path="/spool" element={<Spool />} />
+            <Route path="/gate" element={<BusyGate />} />
             <Route path="/locks" element={<Locks />} />
             <Route path="/start" element={<StartPrint />} />
             <Route path="/jam" element={<Jam />} />

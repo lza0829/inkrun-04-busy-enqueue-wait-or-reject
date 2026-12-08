@@ -76,10 +76,15 @@ def start_print(job_id: int):
         lock = one(con, "SELECT * FROM locks WHERE head_id=?", (job["head_id"],))
         if lock and lock["held"] and lock["job_id"] not in (None, job_id):
             raise ValueError("机头已被其它作业独占")
-        con.execute(
-            "UPDATE locks SET job_id=?, held=1, since=datetime('now') WHERE head_id=?",
-            (job_id, job["head_id"]),
+        # 条件落闩：把“查闩—落闩”收进同一条写语句，串行化并发开打，
+        # 避免两条不同作业同时通过前置检查后互相覆盖独占闩。
+        claim = con.execute(
+            "UPDATE locks SET job_id=?, held=1, since=datetime('now') "
+            "WHERE head_id=? AND (held=0 OR job_id=?)",
+            (job_id, job["head_id"], job_id),
         )
+        if claim.rowcount == 0:
+            raise ValueError("机头已被其它作业独占")
         con.execute("UPDATE heads SET state=? WHERE id=?", ("开打中", job["head_id"]))
         con.execute(
             "UPDATE jobs SET status=?, queue_pos=0, note=? WHERE id=?",
@@ -222,12 +227,19 @@ def requeue_job(job_id: int):
 def verify_seam():
     with db() as con:
         jobs = rows(con, "SELECT * FROM jobs ORDER BY id")
-        locks = list_locks() if False else rows(
+        locks = rows(
             con,
             """SELECT l.head_id, l.job_id, l.held, h.state AS head_state
                FROM locks l JOIN heads h ON h.id = l.head_id""",
         )
-        paper = one(con, "SELECT * FROM paper_path WHERE id=1")
+        paper = one(con, "SELECT * FROM paper_path WHERE id = 1")
+        gate_state = one(con, "SELECT mode FROM gate_state WHERE id=1")
+        gate_mode = (gate_state or {}).get("mode", "queue")
+        gate_queued = rows(
+            con,
+            "SELECT id, title, head_id, status, queue_pos FROM jobs "
+            "WHERE gate_decision='忙机入列' ORDER BY id",
+        )
         issues = []
         for lk in locks:
             if lk["held"] and lk["job_id"]:
@@ -240,6 +252,12 @@ def verify_seam():
                     issues.append(f"机头 {lk['head_id']} 闩仍占，态却是空闲")
             if not lk["held"] and lk["head_state"] == "开打中":
                 issues.append(f"机头 {lk['head_id']} 无闩却显示开打中")
+        for j in gate_queued:
+            if j["status"] not in ("排队", "开打中", "已完成"):
+                issues.append(f"忙机排队稿#{j['id']}《{j['title']}》状态异常：{j['status']}")
+            lk = one(con, "SELECT * FROM locks WHERE head_id=?", (j["head_id"],))
+            if j["status"] == "排队" and lk and lk["held"] and lk["job_id"] == j["id"]:
+                issues.append(f"忙机排队稿#{j['id']} 尚在排队却自己挂了独占闩")
         printing = [j for j in jobs if j["status"] == "开打中"]
         if printing and paper and not paper["sheet_in_path"] and not paper["jammed"]:
             issues.append("有开打中作业，纸道却无在途张")
@@ -249,6 +267,9 @@ def verify_seam():
             "作业数": len(jobs),
             "开打中": len(printing),
             "纸道卡纸": bool(paper and paper["jammed"]),
+            "忙机入列闸档": gate_mode,
+            "忙机排队稿数": len(gate_queued),
+            "忙机排队稿": gate_queued,
         }
 
 

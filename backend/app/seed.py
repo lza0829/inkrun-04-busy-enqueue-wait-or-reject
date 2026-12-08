@@ -1,10 +1,16 @@
 from __future__ import annotations
 from app.db import db, one, log
+from app.config import GATE_DEFAULT_MODE
 
 
 def seed_if_empty() -> None:
     with db() as con:
         if one(con, "SELECT id FROM heads LIMIT 1"):
+            # 旧库也要保证闸档行存在（冷加载可读）。
+            con.execute(
+                "INSERT OR IGNORE INTO gate_state(id, mode) VALUES (1, ?)",
+                (GATE_DEFAULT_MODE,),
+            )
             return
         con.execute(
             "INSERT INTO heads(id, name, media, state, pages_done) VALUES (?,?,?,?,?)",
@@ -29,4 +35,8 @@ def seed_if_empty() -> None:
             "INSERT INTO policy(id, exclusive_mode, jam_fate, cancel_releases, requeue_front) VALUES (1,?,?,?,?)",
             ("独占开打", "卡纸挂起", 1, 0),
         )
-        log(con, "种子", "机头甲乙与假脱机策略已落库")
+        con.execute(
+            "INSERT INTO gate_state(id, mode, updated_at) VALUES (1, ?, datetime('now'))",
+            (GATE_DEFAULT_MODE,),
+        )
+        log(con, "种子", "机头甲乙、假脱机策略与忙机入列闸已落库")
